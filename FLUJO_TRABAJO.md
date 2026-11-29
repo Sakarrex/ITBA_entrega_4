@@ -47,6 +47,11 @@ la plantilla versionada. Si se cambian las credenciales o el puerto, mantener
 consistentes las variables `MONGO_ROOT_USERNAME`, `MONGO_ROOT_PASSWORD`,
 `MONGO_DATABASE`, `MONGO_PORT` y `MONGODB_URI`.
 
+Para que el backend arranque también deben estar definidas `CLIENT_ORIGIN`
+(origen permitido por CORS) y `JWT_SECRET` (secreto para firmar los JWT). La
+plantilla incluye además `JWT_EXPIRES_IN`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` y
+`NODE_ENV`.
+
 Luego, ejecutar desde la raíz:
 
     npm run install:all
@@ -189,9 +194,9 @@ de token vencido requiere `JWT_EXPIRED_TOKEN`, un JWT firmado con el
 `JWT_SECRET` activo y con su expiración pasada; el archivo incluye un comando
 PowerShell de ejemplo para generarlo.
 
-El backend entrega el JWT, pero el cliente todavía no implementa el flujo de
-login ni guarda ese token. Actualmente el `localStorage` del frontend se usa
-solo para persistir el carrito.
+El cliente guarda el token en `localStorage` (clave `muebleria_token`), lo envía
+en el header `Authorization` y consulta `GET /api/auth/perfil` al recargar la
+página para restaurar la sesión.
 
 El backend usa el puerto 3000 por defecto. Para cambiarlo, definir PORT antes
 de iniciar el servidor.
@@ -300,5 +305,59 @@ Ejemplos validos:
 - Autenticación: registro, login y perfil con JWT; el seed configura un usuario administrador.
 - Autorización de productos: lecturas públicas y operaciones de escritura limitadas al rol `admin`.
 - CORS y Helmet: disponibles en el backend.
-- Endpoints disponibles: `/api/health`, `/api/auth/*` y `/api/productos`.
+- Endpoints disponibles: `/api/health`, `/api/auth/*`, `/api/productos` y `/api/pedidos/*`.
 - Pruebas automatizadas: aún no configuradas; hay ejemplos manuales en `backend/requests/`.
+
+10. DESPLIEGUE
+--------------
+
+Orden: Atlas, backend en Render, frontend en Netlify y, por último, CORS.
+
+### MongoDB Atlas
+
+1. Crear un cluster gratuito (M0) y un usuario de base de datos con permisos de
+   lectura y escritura.
+2. En Network Access permitir `0.0.0.0/0` (Render gratuito no tiene IP fija).
+3. Obtener la URI (Connect > Drivers > Node.js), reemplazar la contraseña y
+   agregar el nombre de la base antes del `?`:
+
+       mongodb+srv://USUARIO:CONTRASEÑA@cluster0.xxxxx.mongodb.net/muebleria_jota?retryWrites=true&w=majority
+
+4. Cargar el catálogo y el administrador corriendo el seed desde la raíz con la
+   URI de Atlas (`dotenv` no pisa variables ya definidas):
+
+       MONGODB_URI='mongodb+srv://...' ADMIN_EMAIL='...' ADMIN_PASSWORD='...' npm run db:seed
+
+La URI y las contraseñas no se suben al repositorio.
+
+### Backend en Render
+
+1. Web Service conectado al repositorio: Root Directory `backend`, Build
+   Command `npm install`, Start Command `npm start` y Health Check Path
+   `/api/health`.
+2. Variables de entorno:
+
+       MONGODB_URI      URI de Atlas (con /muebleria_jota)
+       CLIENT_ORIGIN    URL exacta del frontend, sin barra final
+       JWT_SECRET       cadena aleatoria larga, distinta de la local
+       JWT_EXPIRES_IN   1d
+       NODE_ENV         production
+
+   `PORT` lo define Render. Allí no existe el archivo `.env`: el servidor
+   arranca igual con las variables del panel.
+
+### Frontend en Netlify
+
+1. Base directory `client`, Build command `npm run build` y Publish directory
+   `dist`.
+2. Variables de entorno: `VITE_API_URL` (URL del backend terminada en `/api`) y
+   `NODE_VERSION`. Si se agregan después del primer deploy, hay que volver a
+   desplegar, porque Vite las incorpora al compilar.
+3. `client/public/_redirects` hace que las rutas de React Router funcionen al
+   recargar la página.
+
+### Cerrar CORS
+
+En Render, `CLIENT_ORIGIN` debe ser exactamente la URL de Netlify (con
+`https://` y sin barra final). Después, abrir `/api/health` para despertar el
+backend gratuito y comprobar que el catálogo carga desde el sitio.
