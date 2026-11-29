@@ -141,6 +141,40 @@
   color: #d4a437;
 }
 
+.site-header .nav-menu .nav-user-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.site-header .nav-user-link img {
+  width: 24px;
+  height: 24px;
+}
+
+.site-header .nav-menu .nav-logout {
+  display: block;
+  width: 100%;
+  padding: 10px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #f5e6d3;
+  font-weight: 700;
+  font-size: 1rem;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+.site-header .nav-menu .nav-logout:hover,
+.site-header .nav-menu .nav-logout:focus-visible {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #d4a437;
+}
+
 .site-header .nav-cart {
   position: relative;
   display: flex;
@@ -267,6 +301,17 @@
 
   .site-header .nav-menu a:hover,
   .site-header .nav-menu a:focus-visible {
+    background-color: transparent;
+  }
+
+  .site-header .nav-menu .nav-logout {
+    width: auto;
+    padding: 0;
+    font-size: 1.2rem;
+  }
+
+  .site-header .nav-menu .nav-logout:hover,
+  .site-header .nav-menu .nav-logout:focus-visible {
     background-color: transparent;
   }
 

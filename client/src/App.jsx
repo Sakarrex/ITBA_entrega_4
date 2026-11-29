@@ -22,11 +22,9 @@ import OrdersPage from './pages/orders/orders-page.jsx';
 import ProductDetailPage from './pages/product-detail/product-detail-page.jsx';
 import ProductsPage from './pages/product-list/products-page.jsx';
 import ProfilePage from './pages/profile/profile-page.jsx';
-import { useCart } from './context/use-cart.js';
 
 function AppLayout() {
   const { pathname } = useLocation();
-  const { cantidadTotal } = useCart();
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -34,7 +32,7 @@ function AppLayout() {
 
   return (
     <>
-      <Navbar cantidadCarrito={cantidadTotal} />
+      <Navbar />
 
       <main>
         <Outlet />
