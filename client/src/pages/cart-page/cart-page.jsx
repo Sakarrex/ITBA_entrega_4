@@ -1,5 +1,9 @@
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+
+import { useAuth } from '../../context/use-auth.js';
 import { useCart } from '../../context/use-cart.js';
+import { crearPedido } from '../../services/pedidos.js';
 import './cart-page.css';
 
 const formatearPrecio = new Intl.NumberFormat('es-AR', {
@@ -12,6 +16,48 @@ const formatearPrecio = new Intl.NumberFormat('es-AR', {
 export default function CartPage() {
   const { carrito, total, cambiarCantidad, quitarDelCarrito, vaciarCarrito } =
     useCart();
+  const { estaAutenticado, cargando } = useAuth();
+  const navigate = useNavigate();
+  const [procesando, setProcesando] = useState(false);
+  const [errorCompra, setErrorCompra] = useState('');
+
+  function irALogin() {
+    navigate('/login', { state: { from: '/carrito' } });
+  }
+
+  async function finalizarCompra() {
+    if (!estaAutenticado) {
+      irALogin();
+      return;
+    }
+
+    setProcesando(true);
+    setErrorCompra('');
+
+    try {
+      const items = carrito.map(({ _id, cantidad }) => ({
+        productoId: _id,
+        cantidad,
+      }));
+
+      await crearPedido(items);
+
+      // Solo se vacía si el servidor confirmó el pedido
+      vaciarCarrito();
+      navigate('/mis-pedidos', { state: { pedidoCreado: true } });
+    } catch (error) {
+      if (error.response?.status === 401) {
+        irALogin();
+        return;
+      }
+
+      setErrorCompra(
+        error.response?.data?.message ||
+          'No pudimos procesar tu pedido. Intentá de nuevo.'
+      );
+      setProcesando(false);
+    }
+  }
 
   if (carrito.length === 0) {
     return (
@@ -139,12 +185,19 @@ export default function CartPage() {
               <span>{formatearPrecio.format(total)}</span>
             </div>
 
+            {errorCompra && (
+              <p className="cart-checkout-error" role="alert">
+                {errorCompra}
+              </p>
+            )}
+
             <button
               type="button"
               className="cart-btn-primary cart-btn-checkout"
-              onClick={() => alert('¡Gracias por tu compra!')}
+              onClick={finalizarCompra}
+              disabled={procesando || cargando}
             >
-              Finalizar Compra
+              {procesando ? 'Procesando...' : 'Finalizar Compra'}
             </button>
           </aside>
         </div>
