@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 
 import { CartContext } from './contexts.js';
+import { useAuth } from './use-auth.js';
 
-// Clave nueva: el carrito anterior se guardaba sin id ni imagen.
 const CLAVE_LOCAL_STORAGE = 'muebleria_carrito_v2';
 
-function cargarCarritoInicial() {
+function cargarCarrito(clave) {
   try {
-    const carrito = JSON.parse(localStorage.getItem(CLAVE_LOCAL_STORAGE));
+    const carrito = JSON.parse(localStorage.getItem(clave));
 
     return Array.isArray(carrito) ? carrito : [];
   } catch (error) {
@@ -17,11 +17,31 @@ function cargarCarritoInicial() {
 }
 
 export default function CartProvider({ children }) {
-  const [carrito, setCarrito] = useState(cargarCarritoInicial);
+  const { usuario, cargando } = useAuth();
+  const claveCarrito = usuario?._id
+    ? `${CLAVE_LOCAL_STORAGE}_${usuario._id}`
+    : CLAVE_LOCAL_STORAGE;
+  const [carrito, setCarrito] = useState([]);
+  const [claveCargada, setClaveCargada] = useState(null);
+  const carritoVisible =
+    !cargando && claveCargada === claveCarrito ? carrito : [];
 
   useEffect(() => {
-    localStorage.setItem(CLAVE_LOCAL_STORAGE, JSON.stringify(carrito));
-  }, [carrito]);
+    if (cargando) {
+      return;
+    }
+
+    setCarrito(cargarCarrito(claveCarrito));
+    setClaveCargada(claveCarrito);
+  }, [cargando, claveCarrito]);
+
+  useEffect(() => {
+    if (cargando || claveCargada !== claveCarrito) {
+      return;
+    }
+
+    localStorage.setItem(claveCarrito, JSON.stringify(carrito));
+  }, [carrito, cargando, claveCargada, claveCarrito]);
 
   function agregarAlCarrito(producto) {
     if (producto.stock < 1) {
@@ -79,12 +99,12 @@ export default function CartProvider({ children }) {
     setCarrito([]);
   }
 
-  const cantidadTotal = carrito.reduce(
+  const cantidadTotal = carritoVisible.reduce(
     (acumulado, item) => acumulado + item.cantidad,
     0
   );
 
-  const total = carrito.reduce(
+  const total = carritoVisible.reduce(
     (acumulado, item) => acumulado + item.precio * item.cantidad,
     0
   );
@@ -92,7 +112,7 @@ export default function CartProvider({ children }) {
   return (
     <CartContext.Provider
       value={{
-        carrito,
+        carrito: carritoVisible,
         cantidadTotal,
         total,
         agregarAlCarrito,
