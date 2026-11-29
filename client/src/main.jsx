@@ -1,10 +1,19 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import './main.css';
 import App from './App.jsx';
+import AuthProvider from './context/auth-context.jsx';
+import CartProvider from './context/cart-context.jsx';
+import ProductsProvider from './context/products-context.jsx';
+import './main.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <App />
+    <AuthProvider>
+      <ProductsProvider>
+        <CartProvider>
+          <App />
+        </CartProvider>
+      </ProductsProvider>
+    </AuthProvider>
   </StrictMode>
 );

@@ -1,4 +1,5 @@
-import { Link, useOutletContext } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import { useCart } from '../../context/use-cart.js';
 import './cart-page.css';
 
 const formatearPrecio = new Intl.NumberFormat('es-AR', {
@@ -9,13 +10,8 @@ const formatearPrecio = new Intl.NumberFormat('es-AR', {
 });
 
 export default function CartPage() {
-  const { carrito, cambiarCantidad, quitarDelCarrito, vaciarCarrito } =
-    useOutletContext();
-
-  const total = carrito.reduce(
-    (acumulado, item) => acumulado + item.precio * item.cantidad,
-    0
-  );
+  const { carrito, total, cambiarCantidad, quitarDelCarrito, vaciarCarrito } =
+    useCart();
 
   if (carrito.length === 0) {
     return (
@@ -47,9 +43,9 @@ export default function CartPage() {
         <div className="cart-layout">
           <div className="cart-list">
             {carrito.map((item) => (
-              <article className="cart-item-card" key={item.id}>
+              <article className="cart-item-card" key={item._id}>
                 <div className="cart-item-img">
-                  <img src={item.imagen} alt={item.nombre} />
+                  <img src={item.imagenUrl} alt={item.nombre} />
                 </div>
 
                 <div className="cart-item-details">
@@ -65,7 +61,7 @@ export default function CartPage() {
                     <button
                       type="button"
                       onClick={() =>
-                        cambiarCantidad(item.id, item.cantidad - 1)
+                        cambiarCantidad(item._id, item.cantidad - 1)
                       }
                       aria-label="Restar una unidad"
                     >
@@ -80,7 +76,7 @@ export default function CartPage() {
                         const cantidad = Number(event.target.value);
 
                         if (Number.isInteger(cantidad) && cantidad >= 1) {
-                          cambiarCantidad(item.id, cantidad);
+                          cambiarCantidad(item._id, cantidad);
                         }
                       }}
                       aria-label={`Cantidad de ${item.nombre}`}
@@ -89,7 +85,7 @@ export default function CartPage() {
                     <button
                       type="button"
                       onClick={() =>
-                        cambiarCantidad(item.id, item.cantidad + 1)
+                        cambiarCantidad(item._id, item.cantidad + 1)
                       }
                       aria-label="Sumar una unidad"
                     >
@@ -104,7 +100,7 @@ export default function CartPage() {
                   <button
                     type="button"
                     className="cart-btn-remove"
-                    onClick={() => quitarDelCarrito(item.id)}
+                    onClick={() => quitarDelCarrito(item._id)}
                     aria-label={`Eliminar ${item.nombre}`}
                   >
                     ×

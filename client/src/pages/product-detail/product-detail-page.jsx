@@ -1,14 +1,12 @@
-import {
-  Link,
-  useNavigate,
-  useOutletContext,
-  useParams,
-} from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import ProductDetail from './components/ProductDetail.jsx';
+import { useCart } from '../../context/use-cart.js';
+import { useProducts } from '../../context/use-products.js';
 
 export default function ProductDetailPage() {
   const { productoId } = useParams();
-  const { productos, cargando, error, agregarAlCarrito } = useOutletContext();
+  const { productos, cargando, error } = useProducts();
+  const { agregarAlCarrito } = useCart();
   const navigate = useNavigate();
 
   if (cargando) {
@@ -19,11 +17,7 @@ export default function ProductDetailPage() {
     return <p className="estado-error">{error}</p>;
   }
 
-  const arrayProductos = Array.isArray(productos)
-    ? productos
-    : productos?.data || [];
-
-  const producto = arrayProductos.find(
+  const producto = productos.find(
     (item) =>
       String(item._id) === String(productoId) ||
       String(item.id) === String(productoId)

@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useOutletContext } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import ProductCard from '../../shared/components/product-card/ProductCard.jsx';
+import { useCart } from '../../context/use-cart.js';
+import { useProducts } from '../../context/use-products.js';
 import './home-page.css';
 
 function obtenerProductosPorPagina(productos, cantidadPorPagina) {
@@ -25,12 +27,7 @@ function obtenerCantidadPorPagina() {
   return 1;
 }
 
-function obtenerDestacados(productosInput) {
-  // Asegurarnos de que trabajamos con un arreglo real
-  const productos = Array.isArray(productosInput)
-    ? productosInput
-    : productosInput?.data || [];
-
+function obtenerDestacados(productos) {
   const max_productos_destacados = 6;
   if (productos.length <= max_productos_destacados) {
     return productos;
@@ -46,7 +43,8 @@ function obtenerDestacados(productosInput) {
 }
 
 export default function HomePage() {
-  const { productos, cargando, error, agregarAlCarrito } = useOutletContext();
+  const { productos, cargando, error } = useProducts();
+  const { agregarAlCarrito } = useCart();
   const navigate = useNavigate();
   const [cantidadPorPagina, setCantidadPorPagina] = useState(
     obtenerCantidadPorPagina

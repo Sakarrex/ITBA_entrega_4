@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Link, useLocation, useOutletContext } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 
+import { useProducts } from '../../context/use-products.js';
 import { eliminarProducto } from '../../services/productos.js';
 import './components/product-form.css';
 
@@ -10,15 +11,11 @@ const formatearPrecio = new Intl.NumberFormat('es-AR', {
 });
 
 export default function AdminPage() {
-  const { productos, cargando, error, recargarProductos } = useOutletContext();
+  const { productos, cargando, error, recargarProductos } = useProducts();
   const { state } = useLocation();
   const [mensajeExito, setMensajeExito] = useState(state?.mensaje || '');
   const [errorBorrado, setErrorBorrado] = useState('');
   const [eliminandoId, setEliminandoId] = useState(null);
-
-  const arrayProductos = Array.isArray(productos)
-    ? productos
-    : productos?.data || [];
 
   async function borrarProducto(producto) {
     if (!window.confirm(`¿Seguro que querés eliminar "${producto.nombre}"?`)) {
@@ -50,7 +47,7 @@ export default function AdminPage() {
             <h1 className="product-form-title">Administrar productos</h1>
             {!cargando && !error && (
               <p className="admin-subtitle">
-                {arrayProductos.length} productos en el catálogo
+                {productos.length} productos en el catálogo
               </p>
             )}
           </div>
@@ -75,13 +72,13 @@ export default function AdminPage() {
 
         {error && <p className="estado-error">{error}</p>}
 
-        {!cargando && !error && arrayProductos.length === 0 && (
+        {!cargando && !error && productos.length === 0 && (
           <p className="estado-vacio">Todavía no hay productos cargados.</p>
         )}
 
-        {!cargando && !error && arrayProductos.length > 0 && (
+        {!cargando && !error && productos.length > 0 && (
           <ul className="admin-list">
-            {arrayProductos.map((producto) => (
+            {productos.map((producto) => (
               <li className="admin-item" key={producto._id}>
                 <img
                   className="admin-item-image"
