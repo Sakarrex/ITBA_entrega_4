@@ -1,17 +1,13 @@
 import { useEffect, useState } from 'react';
-import {
-  Link,
-  useNavigate,
-  useOutletContext,
-  useParams,
-} from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 
 import ProductForm from './components/ProductForm.jsx';
+import { useProducts } from '../../context/use-products.js';
 import { actualizarProducto, getProducto } from '../../services/productos.js';
 
 export default function EditProductPage() {
   const { productoId } = useParams();
-  const { recargarProductos } = useOutletContext();
+  const { recargarProductos } = useProducts();
   const navigate = useNavigate();
   const [producto, setProducto] = useState(null);
   const [cargando, setCargando] = useState(true);

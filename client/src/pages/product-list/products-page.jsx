@@ -1,24 +1,23 @@
 import { useState } from 'react';
-import { useNavigate, useOutletContext } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import ProductList from './components/ProductList.jsx';
+import { useCart } from '../../context/use-cart.js';
+import { useProducts } from '../../context/use-products.js';
 import './products-page.css';
 
 export default function ProductsPage() {
-  const { productos, cargando, error, agregarAlCarrito } = useOutletContext();
+  const { productos, cargando, error } = useProducts();
+  const { agregarAlCarrito } = useCart();
   const navigate = useNavigate();
   const [busqueda, setBusqueda] = useState('');
   const [categoria, setCategoria] = useState('');
 
-  const arrayProductos = Array.isArray(productos)
-    ? productos
-    : productos?.data || [];
-
   const categorias = [
-    ...new Set(arrayProductos.map((producto) => producto.categoria)),
+    ...new Set(productos.map((producto) => producto.categoria)),
   ];
   const consulta = busqueda.trim().toLowerCase();
 
-  const productosFiltrados = arrayProductos.filter((producto) => {
+  const productosFiltrados = productos.filter((producto) => {
     if (categoria && producto.categoria !== categoria) {
       return false;
     }
