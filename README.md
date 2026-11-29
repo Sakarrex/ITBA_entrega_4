@@ -2,7 +2,7 @@
 
 Repositorio para el trabajo integrador grupal del grupo 6 Comisión 1 TT. Consiste en una página de e-commerce para una mueblería ficticia: Hermanos Jota.
 
-Esta es la **Tercera entrega**: A la aplicación de react creada en la entrega 2 se le añadieron: Almacenamiento de datos en base de datos MongoDB loca (Corriendo dentro de docker para compatibilidad), Axios para las llamadas de la API Backend y React hook form y Yup para la validación de modelos.
+Esta es la **Cuarta y última entrega**: A los cambios de la 3ra entrega se añeden mecanimos de seguridad de autenticación y autorización en forma de bcrypt y JWT. Ademas se añaden todas las funcionalidades propias de los distintos usuarios regulares y administrador.
 
 Integrantes:
 
